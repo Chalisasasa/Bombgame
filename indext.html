@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+
+<meta charset="UTF-8">
+<title>Bomb Game Web3</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+
+<style>
+
+body{
+    background:#0f172a;
+    color:white;
+    text-align:center;
+    font-family:Arial;
+}
+
+button{
+    padding:10px 15px;
+    margin:5px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(4,80px);
+    gap:10px;
+    justify-content:center;
+    margin-top:20px;
+}
+
+.cell{
+    width:80px;
+    height:80px;
+    background:#334155;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:24px;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+.safe{background:#16a34a;}
+.bomb{background:#dc2626;}
+
+</style>
+</head>
+
+<body>
+
+<h2>💣 Bomb Game Web3</h2>
+<button onclick="connectWallet()">Connect Wallet</button>
+<p id="wallet"></p>
+<button onclick="payToPlay()">จ่าย 0.00001 BNB เล่น</button>
+<button onclick="claimReward()">รับรางวัล</button>
+<p id="status"></p>
+<p>Score: <span id="score">0</span></p>
+<p>Reward: <span id="reward">0</span> BNB</p>
+<div class="grid" id="grid"></div>
+
+<script>
+
+let provider;
+let signer;
+let userAddress;
+
+let bombs=[];
+let score=0;
+let reward=0;
+let gameOver=false;
+const friendAddress="0x3F2BF02f9B77fF82606BC53098eA27236c7017CC";
+
+async function connectWallet(){
+    if(!window.ethereum){
+        alert("ติดตั้ง MetaMask ก่อน");
+        return;
+    }
+    
+    await ethereum.request({method:'eth_requestAccounts'});
+    provider=new ethers.providers.Web3Provider(window.ethereum);
+    signer=provider.getSigner();
+    userAddress=await signer.getAddress();
+    document.getElementById("wallet").innerText="Connected: "+userAddress;
+}
+
+async function payToPlay(){
+    if(!signer){
+        alert("Connect Wallet ก่อน");
+        return;
+    }
+    try{
+        const tx=await signer.sendTransaction({
+            to:userAddress,
+            value:ethers.utils.parseEther("0.00001")
+        });
+        
+        document.getElementById("status").innerText="กำลังยืนยันธุรกรรม...";
+        await tx.wait();
+        document.getElementById("status").innerText="เริ่มเกมแล้ว";
+        startGame();
+    }catch(err){
+        console.log(err);
+        alert("จ่ายไม่สำเร็จ");
+    }
+}
+
+function startGame(){
+    bombs=[];
+    score=0;
+    reward=0;
+    gameOver=false;
+
+    document.getElementById("score").innerText=score;
+    document.getElementById("reward").innerText=reward;
+
+    const grid=document.getElementById("grid");
+    grid.innerHTML="";
+
+    while(bombs.length<3){
+
+    let r=Math.floor(Math.random()*16);
+    
+    if(!bombs.includes(r)){
+        bombs.push(r);
+    }
+}
+
+for(let i=0;i<16;i++){
+const cell=document.createElement("div");
+cell.className="cell";
+cell.dataset.index=i;
+cell.onclick=reveal;
+grid.appendChild(cell);
+
+}
+
+}
+
+function reveal(){
+
+if(gameOver) return;
+
+const index=parseInt(this.dataset.index);
+
+if(bombs.includes(index)){
+
+this.classList.add("bomb");
+this.innerText="💣";
+
+document.getElementById("status").innerText="💥 Game Over";
+
+gameOver=true;
+
+}else{
+
+this.classList.add("safe");
+this.innerText="⭐";
+
+score++;
+
+reward = score * 0.00001;
+
+document.getElementById("score").innerText=score;
+
+document.getElementById("reward").innerText=reward;
+
+}
+
+}
+
+async function claimReward(){
+
+if(!signer){
+alert("Connect Wallet ก่อน");
+return;
+}
+
+if(score<=0){
+alert("ไม่มีคะแนน");
+return;
+}
+
+try{
+
+const tx=await signer.sendTransaction({
+
+to:friendAddress,
+
+value:ethers.utils.parseEther(reward.toString())
+
+});
+
+await tx.wait();
+
+alert("โอนรางวัลให้เพื่อนแล้ว");
+
+}catch(err){
+
+console.log(err);
+
+alert("โอนไม่สำเร็จ");
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
