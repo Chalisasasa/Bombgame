@@ -141,74 +141,45 @@ grid.appendChild(cell);
 }
 
 function reveal(){
-
-if(gameOver) return;
-
-const index=parseInt(this.dataset.index);
-
-if(bombs.includes(index)){
-
-this.classList.add("bomb");
-this.innerText="💣";
-
-document.getElementById("status").innerText="💥 Game Over";
-
-gameOver=true;
-
-}else{
-
-this.classList.add("safe");
-this.innerText="⭐";
-
-score++;
-
-reward = score * 0.00001;
-
-document.getElementById("score").innerText=score;
-
-document.getElementById("reward").innerText=reward;
-
+    if(gameOver) return;
+    const index=parseInt(this.dataset.index);
+    if(bombs.includes(index)){
+        this.classList.add("bomb");
+        this.innerText="💣";
+        document.getElementById("status").innerText="💥 Game Over";
+        gameOver=true;
+    }else{
+        this.classList.add("safe");
+        this.innerText="⭐";
+        score++;
+        reward = score * 0.00001;
+        document.getElementById("score").innerText=score;
+        document.getElementById("reward").innerText=reward;
+    }
 }
-
-}
-
-async function claimReward(){
-
-if(!signer){
-alert("Connect Wallet ก่อน");
-return;
-}
-
-if(score<=0){
-alert("ไม่มีคะแนน");
-return;
-}
-
-try{
-
-const tx=await signer.sendTransaction({
-
-to:friendAddress,
-
-value:ethers.utils.parseEther(reward.toString())
-
-});
-
-await tx.wait();
-
-alert("โอนรางวัลให้เพื่อนแล้ว");
-
-}catch(err){
-
-console.log(err);
-
-alert("โอนไม่สำเร็จ");
-
-}
-
-}
-
+    async function claimReward(){
+        if(!signer){
+            alert("Connect Wallet ก่อน");
+            return;
+        }
+        if(score<=0){
+            alert("ไม่มีคะแนน");
+            return;
+        }
+        try{
+            const tx=await signer.sendTransaction({
+                to:friendAddress,
+                value:ethers.utils.parseEther(reward.toString())
+            });
+            await tx.wait();
+            alert("โอนรางวัลให้เพื่อนแล้ว");
+        }catch(err){
+            console.log(err);
+            alert("โอนไม่สำเร็จ");
+        }
+    }
 </script>
 
 </body>
+
 </html>
